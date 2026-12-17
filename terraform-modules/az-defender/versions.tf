@@ -10,7 +10,7 @@ terraform {
     }
     azapi = {
       source  = "Azure/azapi"
-      version = "< 2.10"
+      version = "< 2.15"
     }
   }
 }

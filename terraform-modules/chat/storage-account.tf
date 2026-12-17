@@ -126,6 +126,9 @@ resource "azurerm_data_protection_backup_vault" "vault" {
   identity {
     type = "SystemAssigned"
   }
+  lifecycle {
+    ignore_changes = [soft_delete]
+  }
 }
 resource "azurerm_role_assignment" "role" {
   count                = var.storage_account_backup_enabled ? 1 : 0

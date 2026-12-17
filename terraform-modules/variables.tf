@@ -51,6 +51,21 @@ variable "kata_node_pool" {
   })
   default = {}
 }
+variable "grounding_with_bing" {
+  description = "Grounding with Bing for the web search tool: AI Foundry account (private endpoint) with one project, the model deployment the Bing agent runs on, and the Bing Grounding resource. Set enabled = true to create it. location defaults to location_openai; the model must be available there for sku_name, and sku_capacity (1 = 1k tokens per minute) must fit the subscription quota."
+  type = object({
+    enabled  = optional(bool, false)
+    location = optional(string)
+    deployment = optional(object({
+      name          = optional(string, "gpt-4o-2024-11-20")
+      model_name    = optional(string, "gpt-4o")
+      model_version = optional(string, "2024-11-20")
+      sku_name      = optional(string, "DataZoneStandard")
+      sku_capacity  = optional(number, 250)
+    }), {})
+  })
+  default = {}
+}
 variable "gateway_global_config" {
   description = "Global configuration for the Application Gateway used to configure response and request buffering. Set to null to disable the global block."
   type = object({

@@ -6,8 +6,7 @@ resource "tls_private_key" "this" {
   rsa_bits  = "4096"
 }
 module "virtual-machine" {
-  source                          = "Azure/virtual-machine/azurerm"
-  version                         = "2.0.0"
+  source                          = "./modules/virtual-machine"
   name                            = module.context.full_name
   resource_group_name             = module.context.rg_app_main.name
   location                        = module.context.rg_app_main.location

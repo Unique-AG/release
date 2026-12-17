@@ -411,6 +411,8 @@ chat:
       ENABLED_MIME_TYPES_DOCUMENT_TRANSLATION: '["DOCX", "MSEXCEL", "EXCEL", "PPT", "MSPPT"]'
       GOOGLE_SEARCH_API_ENDPOINT: https://customsearch.googleapis.com/customsearch/v1
       GOOGLE_SEARCH_ENGINE_ID: unset_default_value
+      # Override in the tenant values once Grounding with Bing is set up: '["bing", "google"]'
+      ACTIVE_SEARCH_ENGINES: '["google"]'
     resources:
       requests:
         cpu: 1

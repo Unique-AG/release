@@ -27,7 +27,7 @@ resource "azurerm_kubernetes_cluster" "this" {
   private_dns_zone_id                 = "None"
   private_cluster_public_fqdn_enabled = true
   network_profile {
-    network_plugin = "azure"
+    network_plugin     = "azure"
     network_policy     = var.cilium_enabled ? "cilium" : "azure"
     network_data_plane = var.cilium_enabled ? "cilium" : null
     load_balancer_profile {

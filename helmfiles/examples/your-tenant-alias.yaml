@@ -123,11 +123,17 @@ chat:
   assistantsCore:
     env:
       SIX_API_ACTIVATED_COMPANIES: '["<company_id>"]'
+      # Grounding with Bing first = default engine for new web search configurations. Requires the three
+      # AZURE_AI_* secrets below (terraform output grounding_with_bing_secret_names), see docs/grounding-with-bing-handbook.md.
+      ACTIVE_SEARCH_ENGINES: '["bing", "google"]'
     envSecrets:
       AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT_DEFINITIONS: ref+azurekeyvault://your-vault-name/azure-document-intelligence-endpoint-definitions
       WORKLOAD_IDENTITY_CLIENT_ID: ref+azurekeyvault://your-vault-name/wid-client-id-assistants-core
       GOOGLE_SEARCH_API_KEY: ref+azurekeyvault://your-vault-name/manual-google-search-api-key
       SIX_API_CREDS: ref+azurekeyvault://your-vault-name/manual-six-api-creds
+      AZURE_AI_PROJECT_ENDPOINT: ref+azurekeyvault://your-vault-name/azure-ai-project-endpoint-uq-unique-tenantzone-agents-001
+      AZURE_AI_BING_RESOURCE_CONNECTION_STRING: ref+azurekeyvault://your-vault-name/azure-ai-bing-resource-connection-string-uq-unique-tenantzone-agents-001
+      AZURE_AI_BING_AGENT_MODEL: ref+azurekeyvault://your-vault-name/azure-ai-bing-agent-model
   agenticIngestion:
     secrets:
       WORKLOAD_IDENTITY_CLIENT_ID: ref+azurekeyvault://your-vault-name/wid-client-id-agentic-ingestion

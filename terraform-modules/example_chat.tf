@@ -124,15 +124,15 @@ module "monitor" {
   }
 }
 module "cluster" {
-  source                        = "./modules/cluster-mk2"
-  context                       = module.context
-  subnet_nodes                  = module.vnet.subnets["AksNodes"]
-  subnet_pods                   = module.vnet.subnets["AksPods"]
-  subnet_appgw                  = module.vnet.subnets["AppGW"]
-  storage_retention_period_days = 1865
-  keyvault_access_principals    = [module.jumpbox.vm_identity]
-  kubernetes_default_node_size  = var.kubernetes_default_node_size
-  kubernetes_version            = var.kubernetes_version
+  source                          = "./modules/cluster-mk2"
+  context                         = module.context
+  subnet_nodes                    = module.vnet.subnets["AksNodes"]
+  subnet_pods                     = module.vnet.subnets["AksPods"]
+  subnet_appgw                    = module.vnet.subnets["AppGW"]
+  storage_retention_period_days   = 1865
+  keyvault_access_principals      = [module.jumpbox.vm_identity]
+  kubernetes_default_node_size    = var.kubernetes_default_node_size
+  kubernetes_version              = var.kubernetes_version
   cilium_enabled                  = var.cilium_enabled
   advanced_networking_enabled     = var.advanced_networking_enabled
   kata_node_pool                  = var.kata_node_pool
@@ -261,7 +261,7 @@ module "workload_identities" {
     assistants-core = {
       keyvault_id = module.chat.keyvault_id
       namespace   = "chat"
-      roles       = ["Cognitive Services User" /* Document Intelligence */]
+      roles       = ["Cognitive Services User" /* Document Intelligence, Grounding with Bing (Foundry project) */]
     }
     backend-service-speech = {
       keyvault_id = module.chat.keyvault_id
@@ -281,9 +281,9 @@ module "workload_identities" {
   }
 }
 module "defender" {
-  source  = "./modules/az-defender"
-  context = module.context
-  name    = "defender"
+  source             = "./modules/az-defender"
+  context            = module.context
+  name               = "defender"
   enable_cwp_storage = true
 }
 module "chat" {
@@ -379,6 +379,43 @@ module "speech_service" {
       }
     }
   }
+}
+module "bing_grounded_search" {
+  count               = var.grounding_with_bing.enabled ? 1 : 0
+  source              = "github.com/unique-ag/terraform-modules.git//modules/azure-bing-grounded-search?ref=dc3cc760393ef366179ed5179d16e3c1547f22f2"
+  key_vault_id        = module.chat.keyvault_id
+  resource_group_name = module.context.rg_app_main.name
+  tags                = module.context.tags
+  foundry_account = {
+    name                  = "fdry-${module.context.full_name}-001"
+    custom_subdomain_name = "fdry-${module.context.full_name}-001"
+    location              = coalesce(var.grounding_with_bing.location, local.locations.openai)
+    private_endpoint = {
+      subnet_id           = module.vnet.subnets["CognitiveServices"].id
+      location            = module.context.rg_app_net.location
+      private_dns_zone_id = module.cluster.speech_service_private_dns_zone_id
+    }
+    diagnostic_settings = {
+      log_analytics_workspace_id = module.cluster.log_analytics_workspace_id
+      log_category_groups        = ["audit"]
+      metric_categories          = []
+    }
+  }
+  foundry_projects = {
+    "${module.context.full_name}-agents-001" = {
+      description  = "Project to setup Grounded Search for Bing."
+      display_name = "${module.context.full_name} - Bing Grounded Search"
+    }
+  }
+  deployment = var.grounding_with_bing.deployment
+  bing_account = {
+    name              = "bgs-${module.context.full_name}-001"
+    resource_group_id = module.context.rg_app_main.id
+  }
+}
+output "grounding_with_bing_secret_names" {
+  description = "Key Vault secrets (in the chat Key Vault) to reference from chat.assistantsCore.envSecrets in the tenant helmfile values."
+  value       = one(module.bing_grounded_search[*].secret_names)
 }
 module "sharepoint-connector-secrets" {
   source       = "github.com/unique-ag/connectors.git//services/sharepoint-connector/deploy/terraform/azure/sharepoint-connector-secrets?ref=6c0d76429670256d85e34d07e420ac7b3e3dc029"
